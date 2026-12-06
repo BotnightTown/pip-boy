@@ -1,0 +1,4 @@
+#pragma once
+#include <Adafruit_GFX.h>
+
+void drawScreen(Adafruit_GFX &gfx);
