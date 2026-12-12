@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Strength",
+    "value": 5,
+    "icon": "strength",
+    "description": "Strength is your raw physical power. It affects how much you can carry and how hard your melee attacks hit."
+  },
+  {
+    "name": "Perception",
+    "value": 4,
+    "icon": "perception",
+    "description": "Perception is how well you notice the world around you. It affects the Explosives, Lockpick and Energy Weapons skills."
+  },
+  {
+    "name": "Endurance",
+    "value": 5,
+    "icon": "endurance",
+    "description": "Endurance is your stamina and toughness. It affects your health and your resistance to poison and radiation."
+  },
+  {
+    "name": "Charisma",
+    "value": 2,
+    "icon": "charisma",
+    "description": "Charisma is your charm and presence. It affects the Barter and Speech skills."
+  },
+  {
+    "name": "Intelligence",
+    "value": 4,
+    "icon": "intelligence",
+    "description": "Intelligence is your knowledge and wit. It affects the Medicine, Repair and Science skills and the skill points you earn."
+  },
+  {
+    "name": "Agility",
+    "value": 7,
+    "icon": "agility",
+    "description": "Agility affects your Small Guns and Sneak skills,\nand the number of Action Points available for V.A.T.S."
+  },
+  {
+    "name": "Luck",
+    "value": 6,
+    "icon": "luck",
+    "description": "Luck is your fortune. It slightly affects every skill and raises your chance of a critical hit."
+  }
+]

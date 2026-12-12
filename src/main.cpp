@@ -2,10 +2,6 @@
 #include <Adafruit_ILI9341.h>
 #include <Arduino.h>
 #include "render/render.h"
-#include "screens/pipboy_stats.h"
-#include "screens/pipboy_special.h"
-#include "screens/pipboy_map.h"
-#include <SPI.h>
 #include "screens/stats/special.h"
 
 #define TFT_CS 10
@@ -14,30 +10,32 @@
 
 #define BTN_1 16
 #define BTN_2 17
+#define BTN_3 18
+#define BTN_3 19
 
-const uint16_t *screens[] = { pipboy_stats, pipboy_special, pipboy_map };
-uint8_t current = 0;
-bool lastBtn = HIGH;
+bool lastBtn1 = HIGH;
+bool lastBtn2 = HIGH;
 
 Adafruit_ILI9341 tft(TFT_CS, TFT_DC, TFT_RST);
 
 void setup() {
+  Serial.begin(115200);
   tft.begin();
   tft.setRotation(1);
   tft.invertDisplay(true);
   pinMode(BTN_1, INPUT_PULLUP);
   pinMode(BTN_2, INPUT_PULLUP);
   drawScreen(tft);
-  // tft.fillScreen(ILI9341_RED);
 }
 
 void loop() {
-  bool btn = digitalRead(BTN_1);
-  if (lastBtn == HIGH && btn == LOW) {
-    current = (current + 1) % 3;
-    drawScreen(tft);
-    // tft.drawRGBBitmap(0, 0, screens[current], 320, 240);
-  }
-  lastBtn = btn;
+  bool btn1 = digitalRead(BTN_1);
+  bool btn2 = digitalRead(BTN_2);
+
+  if (lastBtn1 == HIGH && btn1 == LOW) selectStat(tft, 1);
+  if (lastBtn2 == HIGH && btn2 == LOW) selectStat(tft, -1);
+
+  lastBtn1 = btn1;
+  lastBtn2 = btn2;
   delay(10);
 }
