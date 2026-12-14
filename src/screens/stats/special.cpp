@@ -10,27 +10,25 @@
 #include "../../icons/Special_luck.h"
 #include "../../icons/Special_perception.h"
 #include "../../icons/Special_strength.h"
+#include "../../data/player.h"
+#include "../../render/footer.h"
+#include "../../render/frame.h"
+#include "../../render/header.h"
+#include "../../render/theme.h"
 
-#define BG_COLOR 0x0080
-#define LINE_COLOR 0x2FEB
-#define DIM_COLOR 0x0B65
-
-// Місце під іконку характеристики (над описом): x 157..310, y 22..117
 #define ICON_X 157
 #define ICON_Y 22
 #define ICON_W 154
 #define ICON_H 96
 
-// Опис характеристики: 26 символів у рядку, крок рядків 12 px
 #define DESC_X 157
 #define DESC_Y 120
 #define DESC_CHARS 26
 #define DESC_LINES 7
 #define DESC_LINE_H 12
 
-#define MAX_STATS 7 // стільки рядків вміщається у список
+#define MAX_STATS 7
 
-// src/data/special.json, вшитий у прошивку (див. platformio.ini)
 extern const char specialJson[] asm("_binary_src_data_special_json_start");
 
 struct NamedIcon {
@@ -67,48 +65,6 @@ static void loadStats() {
   statCount = min(stats.as<JsonArray>().size(), (size_t)MAX_STATS);
 }
 
-static void drawHeader(
-  Adafruit_GFX &gfx,
-  int hp,
-  int hpMax,
-  byte ap,
-  byte apMax,
-  int xp,
-  int xpMax
-) {
-  char buf[24];
-
-  // Лінія після "STATS"
-  gfx.drawFastHLine(52, 12, 45, LINE_COLOR); // x 52..96
-
-  // Вертикальні роздільники
-  gfx.drawFastVLine(96, 5, 14, LINE_COLOR); // y 5..18
-  gfx.drawFastVLine(166, 5, 14, LINE_COLOR);
-  gfx.drawFastVLine(210, 5, 14, LINE_COLOR);
-
-  // Лінія справа
-  gfx.drawFastHLine(300, 12, 11, LINE_COLOR); // x 300..310
-
-  gfx.setTextSize(1);
-  gfx.setTextColor(
-    LINE_COLOR,
-    BG_COLOR
-  ); // з фоном, щоб значення можна було перемальовувати
-
-  snprintf(buf, sizeof(buf), "HP %d/%d", hp, hpMax);
-  gfx.setCursor(101, 11);
-  gfx.print(buf);
-
-  snprintf(buf, sizeof(buf), "AP %d/%d", ap, apMax);
-  gfx.setCursor(171, 11);
-  gfx.print(buf);
-
-  snprintf(buf, sizeof(buf), "XP %d/%d", xp, xpMax);
-  gfx.setCursor(215, 11);
-  gfx.print(buf);
-}
-
-// Список S.P.E.C.I.A.L.: назва зліва, значення справа, крок рядків 18 px
 static void drawStats(Adafruit_GFX &gfx) {
   gfx.setTextSize(1);
   gfx.setTextColor(LINE_COLOR, BG_COLOR);
@@ -124,13 +80,10 @@ static void drawStats(Adafruit_GFX &gfx) {
   }
 }
 
-// Рамка вибраного рядка: x 12..140, 5 px над текстом
 static void drawSelection(Adafruit_GFX &gfx, uint16_t color) {
   gfx.drawRect(12, 36 + selectedStat * 18 - 5, 129, 16, color);
 }
 
-// Малює іконку по центру відведеного місця, зменшивши до висоти ICON_H.
-// Все місце перемальовується за один прохід, тому попередня іконка зникає.
 static void drawIcon(Adafruit_GFX &gfx, const char *name) {
   const Icon *icon = nullptr;
   for (const NamedIcon &entry : icons) {
@@ -219,7 +172,6 @@ static void drawDescription(Adafruit_GFX &gfx, const char *text) {
   }
 }
 
-// Все, що залежить від вибраної характеристики
 static void drawSelected(Adafruit_GFX &gfx) {
   drawSelection(gfx, LINE_COLOR);
   drawIcon(gfx, stats[selectedStat]["icon"] | "");
@@ -234,55 +186,9 @@ void selectStat(Adafruit_GFX &gfx, int step) {
   drawSelected(gfx);
 }
 
-// Футер: вкладки "Status [S.P.E.C.I.A.L.] Skills Perks General" і лінія під ними
-// active: номер вибраної вкладки (0..4)
-static void drawFooter(Adafruit_GFX &gfx, byte active) {
-  static const char *const tabs[] = { "Status",
-                                      "S.P.E.C.I.A.L.",
-                                      "Skills",
-                                      "Perks",
-                                      "General" };
-  static const int tabX[] = { 15, 67, 161, 209, 255 };
-
-  gfx.setTextSize(1);
-  gfx.setTextColor(LINE_COLOR, BG_COLOR);
-
-  for (byte i = 0; i < 5; i++) {
-    gfx.setCursor(tabX[i], 215);
-    gfx.print(tabs[i]);
-  }
-
-  // Рамка малюється після тексту, щоб фон літер її не затер.
-  // Відступи: 5 px зліва, ширина тексту без останнього проміжку + 4 px
-  int width = strlen(tabs[active]) * 6 + 3;
-  gfx.drawRect(tabX[active] - 5, 209, width, 17, LINE_COLOR); // y 209..225
-
-  // Нижня лінія
-  gfx.drawFastHLine(14, 228, 293, DIM_COLOR); // x 14..306
-}
-
-void drawScreen(Adafruit_GFX &gfx) {
-  gfx.fillScreen(BG_COLOR);
-
-  // Top left
-  gfx.drawLine(5, 5, 15, 5, LINE_COLOR);
-  gfx.drawLine(5, 5, 5, 15, LINE_COLOR);
-  // Top right
-  gfx.drawLine(314, 5, 304, 5, LINE_COLOR);
-  gfx.drawLine(314, 5, 314, 15, LINE_COLOR);
-  // Bottom left
-  gfx.drawLine(5, 234, 15, 234, LINE_COLOR);
-  gfx.drawLine(5, 234, 5, 224, LINE_COLOR);
-  // Bottom right
-  gfx.drawLine(314, 234, 304, 234, LINE_COLOR);
-  gfx.drawLine(314, 234, 314, 224, LINE_COLOR);
-
-  gfx.setTextSize(1);
-  gfx.setTextColor(LINE_COLOR, BG_COLOR);
-  gfx.setCursor(16, 11);
-  gfx.print("STATS");
-
-  drawHeader(gfx, 170, 170, 8, 8, 10, 1000);
+void drawScreenSpecial(Adafruit_GFX &gfx) {
+  drawFrame(gfx);
+  drawStatusHeader(gfx, "STATS", player);
 
   loadStats();
   if (statCount > 0) {
@@ -290,5 +196,5 @@ void drawScreen(Adafruit_GFX &gfx) {
     drawSelected(gfx);
   }
 
-  drawFooter(gfx, 1);
+  drawFooter(gfx, TAB_SPECIAL);
 }

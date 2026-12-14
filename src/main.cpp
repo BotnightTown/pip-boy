@@ -3,39 +3,83 @@
 #include <Arduino.h>
 #include "render/render.h"
 #include "screens/stats/special.h"
+#include "screens/stats/stats.h"
 
 #define TFT_CS 10
 #define TFT_DC 15
 #define TFT_RST 14
 
-#define BTN_1 16
-#define BTN_2 17
-#define BTN_3 18
-#define BTN_3 19
+#define ENC_CLK 40
+#define ENC_DT 41
+#define ENC_SW 42
 
-bool lastBtn1 = HIGH;
-bool lastBtn2 = HIGH;
+#define BTN_NEXT 16
+#define BTN_PREV 17
+#define BTN_1 18
+#define BTN_2 19
+#define BTN_3 20
+
+enum Screen { SCREEN_STATUS, SCREEN_SPECIAL, SCREEN_COUNT };
+
+Screen currentScreen = SCREEN_SPECIAL;
+
+bool lastClk = HIGH;
+bool lastNext = HIGH;
+bool lastPrev = HIGH;
 
 Adafruit_ILI9341 tft(TFT_CS, TFT_DC, TFT_RST);
+
+void showScreen(Screen screen) {
+  currentScreen = screen;
+  switch (screen) {
+    case SCREEN_STATUS:
+      drawScreenStats(tft);
+      break;
+    case SCREEN_SPECIAL:
+      drawScreenSpecial(tft);
+      break;
+    default:
+      break;
+  }
+}
+
+void switchScreen(int step) {
+  int next = (currentScreen + step + SCREEN_COUNT) % SCREEN_COUNT;
+  showScreen((Screen)next);
+}
 
 void setup() {
   Serial.begin(115200);
   tft.begin();
   tft.setRotation(1);
   tft.invertDisplay(true);
-  pinMode(BTN_1, INPUT_PULLUP);
-  pinMode(BTN_2, INPUT_PULLUP);
-  drawScreen(tft);
+  pinMode(ENC_CLK, INPUT_PULLUP);
+  pinMode(ENC_DT, INPUT_PULLUP);
+  pinMode(ENC_SW, INPUT_PULLUP);
+  pinMode(BTN_NEXT, INPUT_PULLUP);
+  pinMode(BTN_PREV, INPUT_PULLUP);
+  lastClk = digitalRead(ENC_CLK);
+  lastNext = digitalRead(BTN_NEXT);
+  lastPrev = digitalRead(BTN_PREV);
+  showScreen(currentScreen);
 }
 
 void loop() {
-  bool btn1 = digitalRead(BTN_1);
-  bool btn2 = digitalRead(BTN_2);
+  bool clk = digitalRead(ENC_CLK);
 
-  if (lastBtn1 == HIGH && btn1 == LOW) selectStat(tft, 1);
-  if (lastBtn2 == HIGH && btn2 == LOW) selectStat(tft, -1);
+  if (lastClk == HIGH && clk == LOW) {
+    int step = digitalRead(ENC_DT) == HIGH ? 1 : -1;
+    if (currentScreen == SCREEN_SPECIAL) selectStat(tft, step);
+    if (currentScreen == SCREEN_STATUS) selectStatusPage(tft, step);
+  }
+  lastClk = clk;
 
-  lastBtn1 = btn1;
-  lastBtn2 = btn2;
-  delay(10);
+  bool next = digitalRead(BTN_NEXT);
+  bool prev = digitalRead(BTN_PREV);
+  if (lastNext == HIGH && next == LOW) switchScreen(1);
+  if (lastPrev == HIGH && prev == LOW) switchScreen(-1);
+  lastNext = next;
+  lastPrev = prev;
+
+  delay(1);
 }
