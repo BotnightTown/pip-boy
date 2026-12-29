@@ -28,8 +28,25 @@ struct PlayerStatus {
   uint8_t limbs[LIMB_COUNT];  // condition, 0..100 %
   int rads;                   // 0..1000
   int radResist;              // %
+  bool addicted;              // chems or alcohol
   const Effect *effects;
   uint8_t effectCount;
 };
 
+// What a limb does to the player once its condition drops to 0.
+struct LimbInjury {
+  const char *shortName;
+  Effect effect;
+  const char *stat;  // S.P.E.C.I.A.L. id from special.json, or nullptr
+  int penalty;
+};
+
+extern const LimbInjury limbInjuries[LIMB_COUNT];
+
 extern PlayerStatus player;
+
+bool isCrippled(const PlayerStatus &p, uint8_t limb);
+uint8_t crippledCount(const PlayerStatus &p);
+
+// Total amount the crippled limbs take away from a S.P.E.C.I.A.L. stat.
+int statPenalty(const PlayerStatus &p, const char *stat);

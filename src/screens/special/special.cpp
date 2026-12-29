@@ -14,6 +14,7 @@
 #include "../../render/footer.h"
 #include "../../render/frame.h"
 #include "../../render/header.h"
+#include "../../render/render.h"
 #include "../../render/theme.h"
 
 #define ICON_X 157
@@ -76,7 +77,10 @@ static void drawStats(Adafruit_GFX &gfx) {
     gfx.print(stats[i]["name"] | "?");
 
     gfx.setCursor(123, y);
-    gfx.print(stats[i]["value"] | 0);
+    int value = stats[i]["value"] | 0;
+    int penalty = statPenalty(player, stats[i]["icon"] | "");
+    if (penalty > 0) value = max(1, value - penalty);
+    gfx.print(value);
   }
 }
 
@@ -84,98 +88,32 @@ static void drawSelection(Adafruit_GFX &gfx, uint16_t color) {
   gfx.drawRect(12, 36 + selectedStat * 18 - 5, 129, 16, color);
 }
 
-static void drawIcon(Adafruit_GFX &gfx, const char *name) {
-  const Icon *icon = nullptr;
+static const Icon *findIcon(const char *name) {
   for (const NamedIcon &entry : icons) {
-    if (strcmp(entry.name, name) == 0) icon = &entry.icon;
+    if (strcmp(entry.name, name) == 0) return &entry.icon;
   }
-
-  if (!icon) {
-    gfx.fillRect(ICON_X, ICON_Y, ICON_W, ICON_H, BG_COLOR);
-    return;
-  }
-
-  int h = ICON_H;
-  int w = min(icon->w * ICON_H / icon->h, ICON_W);
-  int left = (ICON_W - w) / 2;
-
-  gfx.startWrite();
-  for (int y = 0; y < h; y++) {
-    int runStart = 0;
-    uint16_t runColor = BG_COLOR;
-
-    for (int x = 0; x < ICON_W; x++) {
-      uint16_t color = BG_COLOR;
-      int ix = x - left;
-
-      if (ix >= 0 && ix < w) {
-        int ink = 0, total = 0;
-        for (int sy = y * icon->h / h; sy < (y + 1) * icon->h / h; sy++) {
-          for (int sx = ix * icon->w / w; sx < (ix + 1) * icon->w / w; sx++) {
-            byte b = pgm_read_byte(&icon->data[(sy / 8) * icon->w + sx]);
-            if (!(b & (1 << (sy & 7)))) ink++;
-            total++;
-          }
-        }
-        if (ink * 100 >= total * 35) color = LINE_COLOR;
-      }
-
-      if (color != runColor) {
-        gfx.writeFastHLine(
-          ICON_X + runStart,
-          ICON_Y + y,
-          x - runStart,
-          runColor
-        );
-        runStart = x;
-        runColor = color;
-      }
-    }
-
-    gfx.writeFastHLine(
-      ICON_X + runStart,
-      ICON_Y + y,
-      ICON_W - runStart,
-      runColor
-    );
-  }
-  gfx.endWrite();
-}
-
-static void drawDescription(Adafruit_GFX &gfx, const char *text) {
-  gfx.fillRect(
-    DESC_X,
-    DESC_Y,
-    DESC_CHARS * 6,
-    DESC_LINES * DESC_LINE_H,
-    BG_COLOR
-  );
-
-  gfx.setTextSize(1);
-  gfx.setTextColor(LINE_COLOR, BG_COLOR);
-
-  for (byte line = 0; line < DESC_LINES && *text; line++) {
-    size_t len = strcspn(text, "\n");
-
-    if (len > DESC_CHARS) {
-      len = DESC_CHARS;
-      while (len > 0 && text[len] != ' ') len--;
-      if (len == 0) len = DESC_CHARS;
-    }
-
-    gfx.setCursor(DESC_X, DESC_Y + line * DESC_LINE_H);
-    for (size_t i = 0; i < len; i++) gfx.write(text[i]);
-
-    text += len;
-    while (*text == ' ') text++;
-    if (*text == '\n') text++;
-  }
+  return nullptr;
 }
 
 static void drawSelected(Adafruit_GFX &gfx) {
   drawSelection(gfx, LINE_COLOR);
-  drawIcon(gfx, stats[selectedStat]["icon"] | "");
-  drawDescription(gfx, stats[selectedStat]["description"] | "");
+  drawIconFit(
+    gfx,
+    findIcon(stats[selectedStat]["icon"] | ""),
+    ICON_X,
+    ICON_Y,
+    ICON_W,
+    ICON_H
+  );
+  drawTextBlock(
+    gfx,
+    stats[selectedStat]["description"] | "",
+    DESC_X,
+    DESC_Y,
+    DESC_CHARS,
+    DESC_LINES,
+    DESC_LINE_H
+  );
 }
 
 void selectStat(Adafruit_GFX &gfx, int step) {

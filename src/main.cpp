@@ -2,7 +2,8 @@
 #include <Adafruit_ILI9341.h>
 #include <Arduino.h>
 #include "render/render.h"
-#include "screens/stats/special.h"
+#include "screens/skills/skills.h"
+#include "screens/special/special.h"
 #include "screens/stats/stats.h"
 
 #define TFT_CS 10
@@ -19,9 +20,16 @@
 #define BTN_2 19
 #define BTN_3 20
 
-enum Screen { SCREEN_STATUS, SCREEN_SPECIAL, SCREEN_COUNT };
+enum Screen {
+  SCREEN_STATUS,
+  SCREEN_SPECIAL,
+  SCREEN_SKILLS,
+  SCREEN_PERKS,
+  SCREEN_GENERAL,
+  SCREEN_COUNT
+};
 
-Screen currentScreen = SCREEN_SPECIAL;
+Screen currentScreen = SCREEN_STATUS;
 
 bool lastClk = HIGH;
 bool lastNext = HIGH;
@@ -37,6 +45,9 @@ void showScreen(Screen screen) {
       break;
     case SCREEN_SPECIAL:
       drawScreenSpecial(tft);
+      break;
+    case SCREEN_SKILLS:
+      drawScreenSkills(tft);
       break;
     default:
       break;
@@ -70,6 +81,7 @@ void loop() {
   if (lastClk == HIGH && clk == LOW) {
     int step = digitalRead(ENC_DT) == HIGH ? 1 : -1;
     if (currentScreen == SCREEN_SPECIAL) selectStat(tft, step);
+    if (currentScreen == SCREEN_SKILLS) selectSkill(tft, step);
     if (currentScreen == SCREEN_STATUS) selectStatusPage(tft, step);
   }
   lastClk = clk;

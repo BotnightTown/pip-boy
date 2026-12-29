@@ -1,0 +1,93 @@
+[
+  {
+    "name": "Barter",
+    "value": 15,
+    "bonus": 0,
+    "icon": "barter",
+    "description": "The Barter skill affects the prices merchants charge. The higher your Barter skill, the lower the prices when buying goods."
+  },
+  {
+    "name": "Energy Weapons",
+    "value": 15,
+    "bonus": 0,
+    "icon": "energy_weapons",
+    "description": "The Energy Weapons skill determines your effectiveness with weapons that use energy cells, from the Laser Pistol to the Plasma Rifle."
+  },
+  {
+    "name": "Explosives",
+    "value": 15,
+    "bonus": 0,
+    "icon": "explosives",
+    "description": "The Explosives skill determines the power of your grenades, mines and launchers, and how easily you disarm mines."
+  },
+  {
+    "name": "Guns",
+    "value": 17,
+    "bonus": 0,
+    "icon": "guns",
+    "description": "The Guns skill determines your effectiveness with weapons that fire regular ammunition, such as pistols, rifles and shotguns."
+  },
+  {
+    "name": "Lockpick",
+    "value": 15,
+    "bonus": 0,
+    "icon": "lockpick",
+    "description": "The Lockpick skill is used to open locked doors and containers. Harder locks require a higher skill."
+  },
+  {
+    "name": "Medicine",
+    "value": 17,
+    "bonus": 0,
+    "icon": "medicine",
+    "description": "The Medicine skill determines how much health a Stimpak restores and how well Rad-X and RadAway work."
+  },
+  {
+    "name": "Melee Weapons",
+    "value": 34,
+    "bonus": 2,
+    "icon": "melee_weapons",
+    "description": "The Melee Weapons skill determines your effectiveness with all kinds of melee weapons, from the lead pipe up to the high-tech Super Sledge."
+  },
+  {
+    "name": "Repair",
+    "value": 17,
+    "bonus": 0,
+    "icon": "repair",
+    "description": "The Repair skill lets you maintain weapons and apparel, and craft items at a workbench."
+  },
+  {
+    "name": "Science",
+    "value": 17,
+    "bonus": 0,
+    "icon": "science",
+    "description": "The Science skill is used to hack locked computer terminals and to recycle energy ammunition."
+  },
+  {
+    "name": "Sneak",
+    "value": 17,
+    "bonus": 0,
+    "icon": "sneak",
+    "description": "The Sneak skill makes it easier to stay hidden, steal items and pick pockets. Attacks from hiding always deal critical damage."
+  },
+  {
+    "name": "Speech",
+    "value": 30,
+    "bonus": 2,
+    "icon": "speech",
+    "description": "The Speech skill determines how well you can influence others through dialogue and get information out of them."
+  },
+  {
+    "name": "Survival",
+    "value": 15,
+    "bonus": 0,
+    "icon": "survival",
+    "description": "The Survival skill increases what you gain from food and drink, and lets you craft consumables at a campfire."
+  },
+  {
+    "name": "Unarmed",
+    "value": 30,
+    "bonus": 0,
+    "icon": "unarmed",
+    "description": "The Unarmed skill determines your effectiveness when fighting with bare fists or hand weapons, such as brass knuckles."
+  }
+]
